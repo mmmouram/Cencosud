@@ -1,0 +1,5 @@
+azureidentity:
+  managedIdentity:
+    name: ""
+    resourceID: ""
+    clientID: ""

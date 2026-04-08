@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: manifest-example-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: manifest-example-deployment
+  template:
+    metadata:
+      labels:
+        app: manifest-example-deployment
+        owner_devops: "true"
+    spec:
+      nodeSelector:
+        agentpool: linpla
+      containers:
+      - name: test
+        image: "acrapplications.azurecr.io/external/nginx"
+      restartPolicy: Always
