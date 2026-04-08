@@ -1,0 +1,20 @@
+name: OneClick
+on:
+  workflow_dispatch:
+    inputs:
+      environments:
+        description: "Environments list (ex: aks-sophie-dev, aks-sophie-qa)"
+        required: false
+        type: string
+      apps:
+        description: "Apps list (ex: llmindexer, sophiex2)"
+        required: false
+        type: string
+jobs:
+  call-workflow:
+    uses: stefanini-applications/oneclick/.github/workflows/complete.yaml@v1
+    secrets: inherit
+    with:
+      wf_branch: v1
+      environments: ${{ github.event.inputs.environments }}
+      apps: ${{ github.event.inputs.apps }}

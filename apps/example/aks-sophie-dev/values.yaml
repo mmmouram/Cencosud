@@ -1,0 +1,165 @@
+standard-service:
+  global:
+    # -- Name of your service
+    name: ""
+    # -- Should be set to 'dev', 'qa' or 'prod'. This is used for generating the internal DNS for the service
+    environment: ""
+    # -- Enabling identity allows access to secret resources on Key Vault (secrets, certificates). Required if using secretsConfig or SSL support on externalTraffic
+    identity:
+      enabled: false
+      # -- The standard is to use the name of the managed identity that will access the Key Vault, typically 'id-sophie-<customer>'
+      podIdentityLabel: ""
+
+  loadbalancer:
+    # -- The port where the service will receive traffic
+    port: 80
+
+    # -- Enabling this automatically makes the service accessible through <global.name>-<namespace>.<internalDNS.tenant>.<global.environment>.applications.internal in the internal network
+    internalDNS:
+      enabled: true
+      # -- The tenant can be na, emea, sophiexbr, woopi or latam
+      tenant: "na"
+
+    externalTraffic:
+      # -- The public domain names
+      hosts: []
+
+    advancedConfig:
+      ingress:
+        # -- Additional annotations for the ingress object
+        annotations: {}
+
+  deploy:
+    # -- Your image and tag must be informed with the IMAGE:TAG format
+    image: ""
+    # -- Replicas for the service.
+    replicas: 1
+    # -- NodeSelector, where your application should run.
+    nodeSelector:
+      agentpool: linpla
+    # -- Resource limits and requests. Keep in mind that REQUESTS is how much (memory/cpu)
+    # the system will reserve for your service, either you use or not. LIMITS is how
+    # much (memory/cpu) your service will be able to alocate.
+    resources:
+      requests:
+        cpu: 100m
+        memory: 200Mi
+      limits:
+        cpu: 200m
+        memory: 200Mi
+    # -- Extra Files to be loaded in the pod, should be less then 1MB.
+    # Tip: Use it for loading files dynamically to your application, this will be updated without restarting the service.
+    # Attention: The application should support hot reload.
+    extraFiles:
+      enabled: false
+      # Directory where the files will be loaded from.
+      dirName: files
+      # Should be an empty dir, otherwise data will be overwritten .
+      mountPath: /app/extraFiles/
+
+    # -- The path that will be called by the kubelet to verify that the container is ready
+    livenessProbe:
+      path: "/"
+      port: 80
+
+    readinessProbe:
+      path: "/"
+      port: 80
+
+    hostAliases: []
+
+  # -- AutoScale configuration. If enabled, it will disable ArgoCD check on number of replicas!
+  autoScale:
+    # -- The minimum number of replicas that the service will have
+    minReplicas: 1
+    # -- The maximum number of replicas that the service will have
+    maxReplicas: 3
+    # -- The interval in seconds that Keda will check for metrics
+    pollingInterval: 300 # seconds
+    # -- The memory trigger and threshold that will trigger the scaling. The metric must be above this value for the service to scale
+    memory:
+      # -- Must be true or false
+      enabled: false
+      # -- The threshold that will trigger the scaling
+      threshold: 90
+      # -- Value, in minutes, to calculate the average value on the query
+      for: "5m"
+    # -- The cpu trigger and threshold that will trigger the scaling. The metric must be above this value for the service to scale
+    cpu:
+      # -- Must be true or false
+      enabled: false
+      # -- The threshold that will trigger the scaling
+      threshold: 100
+      # -- Value, in minutes, to calculate the average value on the query
+      for: "5m"
+    # -- Custom triggers to be passed to Keda's HPA. Check the official documentation for more details
+    customTriggers: []
+
+
+  config:
+    # -- Parameters will be available inside your containers through environment variables
+    parameters:
+      {}
+      # key1: value1
+      # key2: value2
+    # -- If using secrets, Secret objects must exist into the keyvault before deploying, otherwise the pod will not start
+    secretsConfig:
+      enabled: false
+      # -- The name of the Key Vault where the Secret objects are created
+      keyVaultName: ""
+
+      # -- List of secrets that will be retrieved from Key Vault and mapped to an environment variable within the container
+      secrets: []
+      # Must be a list with the format:
+      # - key: <The environment variable name>
+      #   objectName: <Name of the Key Vault Secret object>
+
+    # -- ConfigFiles will be mounted to the application using "mountPath", we support raw files or keyvalue, should be less then 1MB.
+    # Tip: Use it for configuration files, like appsettings.json, this will be updated without restarting the service.
+    # Attention: The application must be aware of dynamic updated files.
+    configFiles:
+      # Should be an empty dir, otherwise data will be overwritten .
+      mountPath: /app/config/
+      files: []
+      # Must be a list where:
+      # For raw files:
+      #  - fileName: appsettings.json
+      #    type: raw
+      #    content: |
+      #      {
+      #        "Logging": {
+      #          "LogLevel": {
+      #          "Default": "Debug",
+      #          }
+      #        }
+      #      }
+      # For keyvalue
+      #  - fileName: Logging__LogLevel__Default
+      #    type: keyvalue
+      #    value: "Debug"
+
+  # -- Alerts are enabled by default, but in some situations you might want to override the properties of some of the alerts
+  additionalMonitoring:
+    # -- This alert is triggered when a container automatically restarts due to a crash or resource consumption issues
+    containerRestart:
+      enabled: false
+      # -- The number of restarts that must occur for this alert to trigger
+      restarts: 1
+      # -- The period of time where the defined number of 'restarts' must happen for the alert to trigger
+      period: 10m
+      # -- critical (P1), error (P2), warning (P3), info (P4)
+      severity: "info"
+
+  # --  Create ServiceMonitor Resource for scraping metrics using PrometheusOperator
+
+  metrics:
+    serviceMonitor:
+      enabled: false
+      # Define the path used by ServiceMonitor to scrap metrics
+      # Could be /metrics for aggregated metrics or /metrics/per-object for more details
+      path: "/metrics"
+
+  # -- Azure subscription configuration.
+  advancedConfig:
+    # -- The Azure tenant (Directory) ID
+    azureTenantId: 69f82b29-1380-4974-ab4f-521b1a44c970

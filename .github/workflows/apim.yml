@@ -1,0 +1,25 @@
+name: 'APIM Sync'
+
+on:
+  push:
+    branches: 
+      - master
+    paths:
+      - 'apim.yaml'
+
+  pull_request:
+    branches:
+      - master
+    paths:
+      - 'apim.yaml'    
+
+jobs:
+  validate:
+    if: ${{ github.event_name == 'pull_request' }}
+    uses: stefanini-applications/argocd-workflows/.github/workflows/apim_validate.yml@v1
+    secrets: inherit
+    
+  import:
+    if: ${{ github.event_name == 'push' }}
+    uses: stefanini-applications/argocd-workflows/.github/workflows/apim_import.yml@v1
+    secrets: inherit
