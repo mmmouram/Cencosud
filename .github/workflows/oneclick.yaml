@@ -1,0 +1,60 @@
+name: OneClick
+on:
+  workflow_dispatch:
+    inputs:
+      customer:
+        description: "Customer name:"
+        required: true
+        type: string
+      project:
+        description: "Project name:"
+        required: true
+        type: string
+      app_llmindexer:
+        description: "Apps → llmindexer"
+        required: false
+        type: boolean
+        default: false
+      app_sophiex2:
+        description: "Apps → sophiex2"
+        required: false
+        type: boolean
+        default: false
+      env_dev:
+        description: "Environments → dev"
+        required: false
+        type: boolean
+        default: true
+      env_qa:
+        description: "Environments → qa"
+        required: false
+        type: boolean
+        default: false
+      env_prod:
+        description: "Environments → prod"
+        required: false
+        type: boolean
+        default: false
+      tenant:
+        description: "Tenant"
+        required: true
+        type: choice
+        default: "na"
+        options:
+          - na
+          - latam
+          - emea
+          - woopi
+          - sophiexbr
+
+jobs:
+  call-workflow:
+    uses: stefanini-applications/oneclick/.github/workflows/complete.yaml@v1
+    secrets: inherit
+    with:
+      oneclick_branch: v1
+      resources_branch: v1
+      inputs_json: ${{ toJSON(github.event.inputs) }}
+      customer: ${{ github.event.inputs.customer }}
+      project: ${{ github.event.inputs.project }}
+      tenant: ${{ github.event.inputs.tenant }}

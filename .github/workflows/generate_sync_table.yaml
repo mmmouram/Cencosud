@@ -1,0 +1,14 @@
+name: 'Generate sync table'
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'apps/**'
+  workflow_dispatch:
+
+jobs:
+  generate-sync-table:
+    uses: stefanini-applications/argocd-workflows/.github/workflows/generate_sync_table.yml@v1
+    secrets: inherit

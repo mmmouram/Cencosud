@@ -1,0 +1,5 @@
+azureidentity:
+  managedIdentity:
+    name: <Azure Managed Identity Name>
+    resourceID: <Resource ID>
+    clientID: <Client ID>
