@@ -1,0 +1,44 @@
+name: "Destroy Resources"
+
+on:
+  push:
+    branches: 
+      - master
+    paths:
+      - 'argocd.yaml'
+  issue_comment:
+    types: [created]
+  repository_dispatch:
+    types: [argocd-approval-granted]
+  workflow_dispatch:
+    inputs:
+      wf_branch:
+        required: false
+        type: "string"
+        default: "v1"
+      uninstall_helm:
+        description: 'Uninstall Application (Helm)'
+        required: true
+        type: boolean
+        default: true
+      terraform_destroy:
+        description: 'Destroy Infrastructure (Terraform)'
+        required: true
+        type: boolean
+        default: true
+
+jobs:
+  issue-comment:
+    if: ${{ github.event_name == 'issue_comment' }}
+    uses: stefanini-applications/argocd-workflows/.github/workflows/approval_issue_comment.yml@v1
+    secrets: inherit
+    
+  destroy:
+    if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'repository_dispatch' }}
+    uses: stefanini-applications/argocd-workflows/.github/workflows/destyroy.yml@v1
+    secrets: inherit
+    with:
+      wf_branch: ${{ inputs.wf_branch }}
+      uninstall_helm: ${{ inputs.uninstall_helm }}
+      terraform_destroy: ${{ inputs.terraform_destroy }}
+    

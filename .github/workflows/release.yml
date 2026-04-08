@@ -1,0 +1,24 @@
+name: 'Install ArgoCD chart'
+
+on:
+  push:
+    branches: 
+      - master
+    paths:
+      - 'argocd.yaml'
+  issue_comment:
+    types: [created]
+  repository_dispatch:
+    types: [argocd-approval-granted]
+  workflow_dispatch:
+
+jobs:
+  issue-comment:
+    if: ${{ github.event_name == 'issue_comment' }}
+    uses: stefanini-applications/argocd-workflows/.github/workflows/approval_issue_comment.yml@v1
+    secrets: inherit
+    
+  release:
+    if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'repository_dispatch' }}
+    uses: stefanini-applications/argocd-workflows/.github/workflows/release.yml@v1
+    secrets: inherit
